@@ -2,23 +2,29 @@
 
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class OpenSessionRequest(BaseModel):
+class _AliasedModel(BaseModel):
+    """Base model that accepts both python field names and JSON aliases."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class OpenSessionRequest(_AliasedModel):
     """Request to open a new session."""
 
-    session_name: str | None = None
+    session_name: str | None = Field(default=None, alias="sessionName")
     properties: dict[str, str] = Field(default_factory=dict)
 
 
-class OpenSessionResponse(BaseModel):
+class OpenSessionResponse(_AliasedModel):
     """Response from opening a session."""
 
     session_handle: str = Field(alias="sessionHandle")
 
 
-class ExecuteStatementRequest(BaseModel):
+class ExecuteStatementRequest(_AliasedModel):
     """Request to execute a statement."""
 
     statement: str
@@ -26,7 +32,7 @@ class ExecuteStatementRequest(BaseModel):
     execution_config: dict[str, str] | None = Field(default=None, alias="executionConfig")
 
 
-class ExecuteStatementResponse(BaseModel):
+class ExecuteStatementResponse(_AliasedModel):
     """Response from executing a statement."""
 
     operation_handle: str = Field(alias="operationHandle")
@@ -38,14 +44,14 @@ class OperationStatus(BaseModel):
     status: str  # INITIALIZED, PENDING, RUNNING, FINISHED, CANCELED, CLOSED, ERROR
 
 
-class FetchResultsRequest(BaseModel):
+class FetchResultsRequest(_AliasedModel):
     """Request to fetch results."""
 
     token: int = 0
     max_rows: int | None = Field(default=None, alias="maxRows")
 
 
-class ColumnInfo(BaseModel):
+class ColumnInfo(_AliasedModel):
     """Column information."""
 
     name: str
@@ -66,7 +72,7 @@ class RowData(BaseModel):
     fields: list[Any]
 
 
-class ResultSet(BaseModel):
+class ResultSet(_AliasedModel):
     """Result set data."""
 
     result_type: str = Field(alias="resultType")  # PAYLOAD, EOS (end of stream)
@@ -77,7 +83,7 @@ class ResultSet(BaseModel):
     result_kind: str | None = Field(default=None, alias="resultKind")
 
 
-class FetchResultsResponse(BaseModel):
+class FetchResultsResponse(_AliasedModel):
     """Response from fetching results."""
 
     results: ResultSet

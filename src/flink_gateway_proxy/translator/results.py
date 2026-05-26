@@ -60,7 +60,7 @@ def translate_flink_results_to_confluent(
         # Increment token for next page
         next_token = current_token + 1
         # Construct relative URL (will be turned into full URL by response handler)
-        next_url = f"/statements/{statement_name}/results?token={next_token}"
+        next_url = f"/statements/{statement_name}/results?page_token={next_token}"
 
     metadata = ResultsMetadata(next=next_url)
 
